@@ -1,0 +1,17 @@
+CARA UPLOAD KE GITHUB (tanpa Android Studio)
+
+1. EKSTRAK file ZIP ini dulu (jangan upload ZIP-nya langsung).
+2. Buka repository: github.com/jeungdatabase-design/Android-YAHIDA
+3. Klik "Add file" > "Upload files".
+4. Seret SEMUA isi hasil ekstrak (folder app, folder .github, build.gradle,
+   settings.gradle, gradle.properties, .gitignore). Pastikan folder ".github" ikut.
+   Jika folder tersembunyi tidak terlihat: di Windows aktifkan "Hidden items",
+   di Mac tekan Cmd+Shift+titik, di HP gunakan file manager dengan "Tampilkan file tersembunyi".
+5. Klik "Commit changes".
+6. Buka tab "Actions" > "Build APK". Tunggu sekitar 3-5 menit sampai centang hijau.
+7. Klik build tersebut, scroll ke bawah ke "Artifacts", unduh "YAHIDA-apk",
+   ekstrak, lalu pasang app-debug.apk di HP.
+
+Jika folder .github tidak bisa diunggah:
+"Add file" > "Create new file", ketik nama:  .github/workflows/build.yml
+lalu tempel isi file build.yml (ada di folder ini: .github/workflows/build.yml atau file build-workflow.yml).

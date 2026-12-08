@@ -18,7 +18,6 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-
 import androidx.webkit.WebViewAssetLoader;
 
 public class MainActivity extends Activity {
@@ -28,59 +27,61 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private View customView;
     private WebChromeClient.CustomViewCallback customCb;
+    private WebChromeClient chrome;
     private PermissionRequest pendingPerm;
 
-    @Override
-    protected void onCreate(Bundle b) {
+    @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#13203A"));
         web = new WebView(this);
-        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder().setDomain(HOST)
-                .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+            .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false); s.setAllowContentAccess(false);
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return loader.shouldInterceptRequest(r.getUrl()); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                Uri u = r.getUrl(); if (HOST.equals(u.getHost())) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+                Uri u=r.getUrl(); if (HOST.equals(u.getHost())) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW,u)); } catch(Exception ignored) {}
                 return true;
             }
         });
-        web.setWebChromeClient(new WebChromeClient() {
+        chrome = new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest req) {
                 runOnUiThread(() -> {
-                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) req.grant(req.getResources());
-                    else { pendingPerm = req; requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAM); }
+                    if (checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED) req.grant(req.getResources());
+                    else { pendingPerm=req; requestPermissions(new String[]{Manifest.permission.CAMERA},REQ_CAM); }
                 });
             }
             @Override public void onShowCustomView(View v, CustomViewCallback cb) {
-                if (customView != null) { cb.onCustomViewHidden(); return; }
-                customView = v; customCb = cb; root.addView(v, new FrameLayout.LayoutParams(-1, -1)); web.setVisibility(View.GONE);
+                if(customView!=null){cb.onCustomViewHidden();return;}
+                customView=v; customCb=cb; root.addView(v,new FrameLayout.LayoutParams(-1,-1)); web.setVisibility(View.GONE);
             }
             @Override public void onHideCustomView() {
-                if (customView == null) return;
-                root.removeView(customView); customView = null; web.setVisibility(View.VISIBLE);
-                if (customCb != null) customCb.onCustomViewHidden();
+                if(customView==null)return;
+                root.removeView(customView); customView=null; web.setVisibility(View.VISIBLE);
+                if(customCb!=null)customCb.onCustomViewHidden();
             }
-        });
-        if (b != null) web.restoreState(b); else web.loadUrl("https://" + HOST + "/index.html");
+        };
+        web.setWebChromeClient(chrome);
+        if(b!=null) web.restoreState(b); else web.loadUrl("https://"+HOST+"/index.html");
     }
-    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
-        super.onRequestPermissionsResult(code, p, r);
-        if (code == REQ_CAM && pendingPerm != null) {
-            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) pendingPerm.grant(pendingPerm.getResources());
-            else pendingPerm.deny(); pendingPerm = null;
+    @Override public void onRequestPermissionsResult(int code,String[] p,int[] r){
+        super.onRequestPermissionsResult(code,p,r);
+        if(code==REQ_CAM && pendingPerm!=null){
+            if(r.length>0 && r[0]==PackageManager.PERMISSION_GRANTED) pendingPerm.grant(pendingPerm.getResources());
+            else pendingPerm.deny();
+            pendingPerm=null;
         }
     }
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override public void onBackPressed() {
-        if (customView != null) { web.getWebChromeClient().onHideCustomView(); return; }
-        if (web.canGoBack()) web.goBack();
+    @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);web.saveState(out);}
+    @Override public void onBackPressed(){
+        if(customView!=null){chrome.onHideCustomView();return;}
+        if(web.canGoBack()){web.goBack();return;}
+        super.onBackPressed();
     }
 }
